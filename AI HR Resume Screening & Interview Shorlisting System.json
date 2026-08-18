@@ -1,0 +1,351 @@
+{
+  "name": "AI HR Resume Screening & Interview Shorlisting System",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        -448
+      ],
+      "id": "d1f605c8-9fdb-4195-b846-350e05e7d915",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd8ecb16-9146-4664-8dd1-bb5129baeaa4",
+              "name": "Candidate Name",
+              "value": "David Johnson",
+              "type": "string"
+            },
+            {
+              "id": "99ec5d01-53f5-4826-b9fa-4ac49f553428",
+              "name": "Email",
+              "value": "david.johnson@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "c532f3d0-1048-4250-8a11-fe0ae6476d1a",
+              "name": "Years of Experience",
+              "value": "5",
+              "type": "string"
+            },
+            {
+              "id": "bcc2b86b-7647-4f97-ab3b-02968dcd8b94",
+              "name": "Skills",
+              "value": "n8n, API Integration, SQL, Excel, AI Automation",
+              "type": "string"
+            },
+            {
+              "id": "84d81a51-2766-4b6a-8b30-0363287166d1",
+              "name": "Education",
+              "value": "B.Sc Computer Science",
+              "type": "string"
+            },
+            {
+              "id": "b9f81c41-6fbc-4b26-8340-541a9e9698dc",
+              "name": "Position Applied",
+              "value": "AI Automation Engineer",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -992,
+        -336
+      ],
+      "id": "f5c1faee-4f03-404d-bc2d-ad08df574ff5",
+      "name": "Candidates Details"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an experienced HR Recruiter for a technology company.\n\nEvaluate the candidate's profile for the position they applied for.\n\nCandidate Name: {{$json[\"Candidate Name\"]}}\nEmail: {{$json.Email}}\nPosition Applied: {{$json[\"Position Applied\"]}}\nYears of Experience: {{$json[\"Years of Experience\"]}}\nSkills: {{$json.Skills}}\nEducation: {{$json.Education}}\n\nBased on the information above, return ONLY the following:\n\nCandidate Name:\nSuitability Score:\nRecommendation:\nReason:\n\nRules:\n- Suitability Score should be out of 100.\n- Recommendation must be either \"Shortlist\" or \"Reject\".\n- Reason should be one short sentence explaining the decision.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -848,
+        -288
+      ],
+      "id": "1f30e7c9-53b0-41fd-b0ec-008c4fe00678",
+      "name": "AI HR Recruiter"
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-4-26b-a4b-it:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        -128
+      ],
+      "id": "dc4a5f79-273b-428c-8742-f2a9994cac2d",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "OfIYCGDPsOqsqLqd",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{$json.text}}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Candidate Name",
+              "description": "David Johnson"
+            },
+            {
+              "name": "Suitability Score",
+              "type": "number",
+              "description": "Score between 0 and 100"
+            },
+            {
+              "name": "Recommendation",
+              "description": "Shortlist or Reject"
+            },
+            {
+              "name": "Experience",
+              "description": "Years or level of experience"
+            },
+            {
+              "name": "Primary Skill",
+              "description": "Main technical skill"
+            },
+            {
+              "name": "Confidence",
+              "description": "AI confidence score"
+            },
+            {
+              "name": "Reason",
+              "description": "One-sentence explanation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        -288
+      ],
+      "id": "cf69e207-2b0c-49a5-bfb4-cd0980d5b326",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-nano-30b-a3b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -112
+      ],
+      "id": "8957c8b7-6af8-434b-8558-bed912a41023",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "OfIYCGDPsOqsqLqd",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "746e754a-e15a-4f11-b0cd-34a6b0a1090c",
+              "leftValue": "={{ $json.output[\"Suitability Score\"] }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        -288
+      ],
+      "id": "6d68ab27-42e5-42ee-a9cd-e4366f02dfd4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "olumikenyo@gmail.com",
+        "subject": "Interview Invitation - AI Automation Engineer Position",
+        "message": "=<p>Dear {{$json.output[\"Candidate Name\"]}},</p>\n\n<p>Congratulations!</p>\n\n<p>You have been shortlisted for the <strong>AI Automation Engineer</strong> position.</p>\n\n<p><strong>Evaluation Summary</strong></p>\n\n<ul>\n  <li><strong>Suitability Score:</strong> {{$json.output[\"Suitability Score\"]}}</li>\n  <li><strong>Recommendation:</strong> {{$json.output.Recommendation}}</li>\n  <li><strong>Experience:</strong> {{$json.output.Experience}}</li>\n</ul>\n\n<p>Our HR team will contact you shortly with your interview schedule.</p>\n\n<p>Kind regards,<br>\n<strong>Human Resources Department</strong></p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        -416
+      ],
+      "id": "20ca3ea5-0cd4-4f59-adce-1c6d65caa629",
+      "name": "Send a message",
+      "webhookId": "22ff4f9b-6201-4b23-a182-c0ea55dba49a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nCUastxruCRsUiWr",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "olumikenyo@gmail.com",
+        "subject": "=Application Update – AI Automation Engineer Position",
+        "message": "=<p>Dear {{$json.output[\"Candidate Name\"]}},</p>  <p>Thank you for taking the time to apply for the <strong>AI Automation Engineer</strong> position.</p>  <p>We appreciate your interest in joining our team and the effort you put into your application.</p>  <p>After carefully reviewing your profile, we have decided not to move forward with your application for this particular role at this time.</p>  <p><strong>Your Evaluation Summary</strong></p>  <ul>   <li><strong>Suitability Score:</strong> {{$json.output[\"Suitability Score\"]}}</li>   <li><strong>Recommendation:</strong> {{$json.output.Recommendation}}</li>   <li><strong>Experience:</strong> {{$json.output.Experience}}</li>   <li><strong>Reason:</strong> {{$json.output.Reason}}</li> </ul>  <p>We encourage you to apply for future opportunities that match your skills and experience.</p>  <p>We wish you every success in your career.</p>  <p>Kind regards,<br> <strong>Human Resources Department</strong><br> AI Recruitment System</p>  <hr>  <p><em>This email was sent automatically by an n8n AI Recruitment Workflow.</em></p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        -240
+      ],
+      "id": "06093f80-9889-4b0a-8484-9de68f75aa90",
+      "name": "Send a message1",
+      "webhookId": "6020ed9c-4914-4681-ac7a-a74fd49d2d26",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nCUastxruCRsUiWr",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Candidates Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidates Details": {
+      "main": [
+        [
+          {
+            "node": "AI HR Recruiter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI HR Recruiter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI HR Recruiter": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7902b159-06e6-4567-ba51-129a4593436f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "36f5f8bf303e2aa23efd00a70e16a288830546f306c672360491dd9616cfd7b5"
+  },
+  "nodeGroups": [],
+  "id": "H37sauP4ZtCCmDiU",
+  "tags": []
+}
